@@ -3,23 +3,61 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Document</title>
-  <meta name="description" content="Description">
+  <title>My Favorite Albums Documentation</title>
+  <meta name="description" content="Concept, task, and reference documentations for My Favorite Albums.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css">
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/addons/vue.min.css">
+  <style>
+    .img-border {
+      border: 2px solid #dfdfdf;
+    }
+
+    .sidebar-nav li:not(:has(> a[aria-expanded="true"]))>[data-sidebar-path]:not([data-child-page]) {
+      display: none;
+    }
+
+    .sidebar-nav li>.app-sub-sidebar[data-sidebar-path][data-child-page] {
+      display: block;
+    }
+  </style>
 </head>
 
 <body>
   <div id="app"></div>
   <script>
     window.$docsify = {
-      name: '',
+      name: 'My Favorite Albums Documentation',
       repo: '',
+      loadSidebar: true,
+      auto2top: true,
+      subMaxLevel: 2,
+      plugins: [
+        function (hook, vm) {
+          let previousPath = '';
+
+          hook.doneEach(function () {
+            const path = vm.route.path.replace(/\.md$/, '');
+            document.querySelectorAll('.sidebar-nav [data-sidebar-path]').forEach(links => {
+              const childPrefix = links.dataset.sidebarPath;
+              links.toggleAttribute('data-child-page', path.startsWith(childPrefix));
+
+              if (path === childPrefix.slice(0, -1) && previousPath.startsWith(childPrefix)) {
+                const item = links.parentElement;
+                item.classList.add('collapse');
+                item.querySelector(':scope > a')?.setAttribute('aria-expanded', 'false');
+              }
+            });
+            previousPath = path;
+          });
+        },
+      ],
     }
   </script>
   <!-- Docsify resource -->
   <script src="//cdn.jsdelivr.net/npm/docsify@5"></script>
+  <!-- R syntax highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-r.min.js"></script>
 </body>
 
 </html>
